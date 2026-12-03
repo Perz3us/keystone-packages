@@ -35,6 +35,7 @@ for P in $dirs; do
 	if [ -f $F/$P.rpcd ]; then install -d $IPK/d/usr/libexec/rpcd; install -m755 $F/$P.rpcd $IPK/d/usr/libexec/rpcd/keystone.${P#keystone-}; fi
 	if [ -f $F/$P.acl.json ]; then install -d $IPK/d/usr/share/rpcd/acl.d; install -m644 $F/$P.acl.json $IPK/d/usr/share/rpcd/acl.d/$P.json; fi
 	if [ -f $F/$P.fw ]; then install -m755 $F/$P.fw $IPK/d/usr/share/$P/$P.fw; fi
+	if [ -d $F/lib ]; then for f in $F/lib/*.sh; do install -m644 $f $IPK/d/usr/share/$P/; done; fi
 	install -m644 /src/common/files/common.sh $IPK/d/usr/share/$P/common.sh
 	echo $V > $IPK/d/usr/share/$P/version
 	D=$(sed -n 's/^ *DEPENDS:=//p' /src/$P/Makefile | tr -d '+' | sed 's/^ *//; s/ *$//; s/  */, /g')
@@ -67,6 +68,13 @@ exit 0
 exit 0
 ' $P $P > $IPK/c/prerm
 		chmod 755 $IPK/c/postinst $IPK/c/prerm
+	elif [ -f $F/$P.rpcd ]; then
+		printf '#!/bin/sh
+[ -n "$IPKG_INSTROOT" ] || /etc/init.d/rpcd reload
+exit 0
+' > $IPK/c/postinst
+		cp $IPK/c/postinst $IPK/c/postrm
+		chmod 755 $IPK/c/postinst $IPK/c/postrm
 	fi
 	echo 2.0 > $IPK/debian-binary
 	tar --numeric-owner --owner=0 --group=0 -C $IPK/d -czf $IPK/data.tar.gz .

@@ -1,0 +1,15 @@
+{
+	"modem_info": [
+		{"key": "LTE", "value": "LTE"},
+		{"key": "RSRP", "value": "-95", "unit": "dBm"},
+		{"key": "RSRQ", "value": "-11", "unit": "dB"},
+		{"key": "SINR", "value": "17", "unit": "dB"},
+		{"key": "RSSI", "value": "-70", "unit": "dBm"},
+		{"key": "Operator", "value": "TestOperator"},
+		{"key": "Network_Mode", "value": "LTE"},
+		{"key": "IMEI", "value": "350000000000001"},
+		{"key": "ICCID", "value": "8994050000000000001"},
+		{"key": "SIM Status", "value": "ready"},
+		{"key": "Temperature", "value": "35", "unit": "C"}
+	]
+}

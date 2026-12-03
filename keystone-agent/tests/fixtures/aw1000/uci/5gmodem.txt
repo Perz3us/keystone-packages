@@ -1,0 +1,4 @@
+5gmodem.@5gmodem[0]=5gmodem
+5gmodem.@5gmodem[0].active_modem='4-1'
+5gmodem.m_4_1=modem
+5gmodem.m_4_1.celllock='cell 1725 151'

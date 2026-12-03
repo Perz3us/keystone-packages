@@ -23,7 +23,9 @@ script() {
 	[ "$2" = post-upgrade ] && printf 'export PKG_UPGRADE=1\n'
 	[ "$2" = pre-deinstall ] || printf '[ "${IPKG_NO_SCRIPT}" = "1" ] && exit 0\n'
 	printf '[ -s ${IPKG_INSTROOT}/lib/functions.sh ] || exit 0\n. ${IPKG_INSTROOT}/lib/functions.sh\nexport root="${IPKG_INSTROOT}"\nexport pkgname="%s"\n' "$1"
-	if [ "$2" = pre-deinstall ]; then
+	if [ ! -f "$HERE/$1/files/$1.init" ]; then
+		if [ "$2" = pre-deinstall ]; then printf 'default_prerm\nexit 0\n'; else printf 'add_group_and_user\ndefault_postinst\n[ -n "$IPKG_INSTROOT" ] || /etc/init.d/rpcd reload\nexit 0\n'; fi
+	elif [ "$2" = pre-deinstall ]; then
 		printf 'default_prerm\n[ -n "$IPKG_INSTROOT" ] || {\n\t/etc/init.d/%s stop\n\t/etc/init.d/%s disable\n}\nexit 0\n' "$1" "$1"
 	else
 		printf 'add_group_and_user\ndefault_postinst\n[ -n "$IPKG_INSTROOT" ] || {\n\t/etc/init.d/rpcd reload\n\t/etc/init.d/%s enable\n\t/etc/init.d/%s restart\n}\nexit 0\n' "$1" "$1"
@@ -39,10 +41,11 @@ for P in $dirs; do
 	W=$(mktemp -d)
 	root="$W/root"
 	install -d "$root/usr/sbin" "$root/etc/init.d" "$root/usr/libexec/rpcd" "$root/usr/share/rpcd/acl.d" "$root/usr/share/$P" "$root/lib/apk/packages"
-	install -m755 "$F/$P" "$root/usr/sbin/$P"
-	install -m755 "$F/$P.init" "$root/etc/init.d/$P"
+	[ ! -f "$F/$P" ] || install -m755 "$F/$P" "$root/usr/sbin/$P"
+	[ ! -f "$F/$P.init" ] || install -m755 "$F/$P.init" "$root/etc/init.d/$P"
 	install -m755 "$F/$P.rpcd" "$root/usr/libexec/rpcd/keystone.${P#keystone-}"
 	install -m644 "$F/$P.acl.json" "$root/usr/share/rpcd/acl.d/$P.json"
+	if [ -d "$F/lib" ]; then for f in "$F/lib"/*.sh; do install -m644 "$f" "$root/usr/share/$P/"; done; fi
 	install -m644 "$HERE/common/files/common.sh" "$root/usr/share/$P/common.sh"
 	echo "$V" > "$root/usr/share/$P/version"
 	conf=
@@ -63,6 +66,7 @@ for P in $dirs; do
 	script "$P" post-install > "$ipk/c/postinst"
 	script "$P" pre-deinstall > "$ipk/c/prerm"
 	chmod 755 "$ipk/c/postinst" "$ipk/c/prerm"
+	if [ ! -f "$F/$P.init" ]; then printf '#!/bin/sh\n[ -n "$IPKG_INSTROOT" ] || /etc/init.d/rpcd reload\nexit 0\n' > "$ipk/c/postrm"; chmod 755 "$ipk/c/postrm"; fi
 	echo 2.0 > "$ipk/debian-binary"
 	tar --numeric-owner -C "$root" --exclude ./lib -czf "$ipk/data.tar.gz" .
 	tar --numeric-owner -C "$ipk/c" -czf "$ipk/control.tar.gz" .
@@ -75,13 +79,15 @@ for P in $dirs; do
 		printf '%s %s\n' "$conf" "$(sha256sum "$root$conf" | cut -d' ' -f1)" > "$root/lib/apk/packages/$P.conffiles_static"
 	fi
 	for s in post-install post-upgrade pre-deinstall; do script "$P" $s > "$W/$s"; done
+	pd=""
+	if [ ! -f "$F/$P.init" ]; then printf '#!/bin/sh\n[ -n "$IPKG_INSTROOT" ] || /etc/init.d/rpcd reload\nexit 0\n' > "$W/post-deinstall"; pd="--script post-deinstall:$W/post-deinstall"; fi
 	deps="libc $D"
 	apk mkpkg \
 		--info "name:$P" --info "version:$V-r${R:-1}" --info "description:$T" \
 		--info "arch:noarch" --info "license:GPL-3.0-or-later" --info "origin:feeds/base/$P" \
 		--info "depends:$deps" \
 		--script "post-install:$W/post-install" --script "post-upgrade:$W/post-upgrade" \
-		--script "pre-deinstall:$W/pre-deinstall" \
+		--script "pre-deinstall:$W/pre-deinstall" $pd \
 		--files "$root" --output "$OUT/$P-$V.apk"
 	rm -rf "$W"
 	echo "built $P $V"

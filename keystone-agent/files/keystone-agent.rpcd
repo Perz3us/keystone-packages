@@ -1,0 +1,18 @@
+#!/bin/sh
+
+KA_LIB=${KA_LIB:-/usr/share/keystone-agent}
+[ -f "$KA_LIB/envelope.sh" ] || KA_LIB=$(dirname "$0")/lib
+for ka_f in envelope system net clients wifi modem traffic module diag; do
+	. "$KA_LIB/$ka_f.sh"
+done
+
+case "$1" in
+list)
+	echo '{ "info": {}, "home": { "rev": "" }, "devices": { "rev": "", "offline": false }, "device": { "mac": "", "rev": "" }, "wifi": { "rev": "" }, "wifi_key": { "id": "" }, "modem": { "rev": "", "id": "", "full": false }, "router": { "rev": "" }, "network": { "rev": "" }, "traffic": { "rev": "", "period": "" }, "module": { "id": "", "rev": "", "kind": "", "lines": 0, "grep": "" }, "diag": { "tool": "", "host": "", "count": 1 } }'
+	;;
+call)
+	ka_in=$(cat)
+	ka_main "$2" "$ka_in"
+	;;
+esac
+exit 0

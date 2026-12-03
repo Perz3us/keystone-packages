@@ -1,0 +1,17 @@
+{
+	"kernel": "5.15.150",
+	"hostname": "OpenWrt",
+	"system": "ARMv8 Processor rev 4",
+	"model": "Generic OpenWrt 23.05",
+	"board_name": "generic",
+	"rootfs_type": "squashfs",
+	"release": {
+		"distribution": "OpenWrt",
+		"version": "23.05.5",
+		"firmware_url": "https://downloads.openwrt.org/",
+		"revision": "r23809-234f1a2efa",
+		"target": "qualcommax/ipq807x",
+		"description": "OpenWrt 23.05.5 r23809-234f1a2efa",
+		"builddate": "1700000000"
+	}
+}

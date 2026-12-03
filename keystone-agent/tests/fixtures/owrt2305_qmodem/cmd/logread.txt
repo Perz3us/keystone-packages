@@ -1,0 +1,8 @@
+Mon Nov 27 10:00:00 2026 kern.info kernel: [    0.000000] Booting Linux on physical CPU 0x0000000000
+Mon Nov 27 10:00:00 2026 kern.info kernel: [    0.000000] Linux version 5.15.150 (builder@buildhost) (aarch64-openwrt-linux-musl-gcc 11.3.0, GNU ld 2.40) #0 SMP PREEMPT Mon Nov 27 10:00:00 2026
+Mon Nov 27 10:00:00 2026 user.info dnsmasq[1234]: started, version 2.89 cachesize 150
+Mon Nov 27 10:00:01 2026 user.info dnsmasq[1234]: DHCP, IP range 192.168.1.100 -- 192.168.1.249, lease time 12h
+Mon Nov 27 10:00:01 2026 user.info dnsmasq-dhcp[1234]: DHCPDISCOVER(br-lan) aa:bb:cc:00:00:01
+Mon Nov 27 10:00:01 2026 user.info dnsmasq-dhcp[1234]: DHCPOFFER(br-lan) 192.168.1.100 aa:bb:cc:00:00:01
+Mon Nov 27 10:00:01 2026 user.info dnsmasq-dhcp[1234]: DHCPREQUEST(br-lan) 192.168.1.100 aa:bb:cc:00:00:01
+Mon Nov 27 10:00:01 2026 user.info dnsmasq-dhcp[1234]: DHCPACK(br-lan) 192.168.1.100 aa:bb:cc:00:00:01 device1

@@ -1,0 +1,5 @@
+{
+	"results": [
+		{"mac": "11:22:33:00:00:01", "signal": -60, "noise": -95, "rx_rate": 866000, "tx_rate": 866000, "connected": 1800, "inactive": 5}
+	]
+}

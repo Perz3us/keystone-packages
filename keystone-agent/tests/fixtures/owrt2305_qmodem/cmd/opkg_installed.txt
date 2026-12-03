@@ -1,0 +1,9 @@
+busybox - 1.36.1-5
+ca-certificates - 20230506
+libc - 1.2.4-5
+libgcc - 12.2.1-10
+libustream-openssl - 20221219-1
+openssl - 3.0.12-1
+rpcd - 2023-11-20-1
+uci - 2023-10-01-1
+ubus - 2023-09-01-1

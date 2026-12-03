@@ -1,0 +1,4 @@
+02:11:22:33:44:01  -45 dBm / -107 dBm (SNR 62)  1000 ms ago
+	RX: 72.2 MBit/s, 53456 Pkts.
+	TX: 72.2 MBit/s, 105309 Pkts.
+

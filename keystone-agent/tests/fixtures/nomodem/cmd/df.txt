@@ -1,0 +1,6 @@
+Filesystem           1K-blocks      Used Available Use% Mounted on
+/dev/root               104704    104704         0 100% /rom
+tmpfs                   442968     11900    431068   3% /tmp
+/dev/ubi0_2             525856     42788    478232   8% /overlay
+overlayfs:/overlay      525856     42788    478232   8% /
+tmpfs                      512         0       512   0% /dev

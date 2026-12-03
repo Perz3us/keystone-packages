@@ -1,0 +1,10 @@
+{
+	"status": "running",
+	"version": "1.0.0",
+	"downlink": 800000,
+	"uplink": 400000,
+	"devices": [
+		{"mac": "aa:bb:cc:dd:ee:ff", "name": "device1", "downlink": 400000, "uplink": 150000},
+		{"mac": "11:22:33:44:55:66", "name": "device2", "downlink": 200000, "uplink": 80000}
+	]
+}

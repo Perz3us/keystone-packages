@@ -1,0 +1,41 @@
+{
+	"02:11:22:33:44:01": {
+		"ipaddrs": [
+			"192.168.1.200"
+		],
+		"ip6addrs": [
+			"fd00:1234:5678:0:91a5:7e57:3b9e:63f7",
+			"fe80::2247:daff:feaa:bb03"
+		],
+		"name": "Redmi-Phone.lan"
+	},
+	"02:11:22:33:44:03": {
+		"ipaddrs": [
+			"192.168.1.148"
+		],
+		"ip6addrs": [
+			"fd00:1234:5678:0:1c79:e3c9:b4e8:d896",
+			"fe80::2895:c4ff:feaa:bb01"
+		],
+		"name": "Phone-S24.lan"
+	},
+	"02:11:22:33:44:05": {
+		"ipaddrs": [
+			"192.168.1.183"
+		],
+		"ip6addrs": [
+			"fd00:1234:5678:0:5dae:d3e8:75f6:fb3a",
+			"fe80::5ac3:824c:265a:c87"
+		],
+		"name": "LAPTOP-1.lan"
+	},
+	"EC:6C:9A:AA:BB:10": {
+		"ipaddrs": [
+			"192.168.1.1"
+		],
+		"ip6addrs": [
+			"fe80::ee6c:9aff:feaa:bb10"
+		],
+		"name": "NoobWRT.lan"
+	}
+}

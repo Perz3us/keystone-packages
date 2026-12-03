@@ -1,0 +1,9 @@
+192.168.1.148 dev br-lan lladdr 02:11:22:33:44:03 REACHABLE 
+192.168.1.183 dev br-lan lladdr 02:11:22:33:44:05 REACHABLE 
+192.168.1.200 dev br-lan lladdr 02:11:22:33:44:01 REACHABLE 
+fd00:1234:5678:0:1c79:e3c9:b4e8:d896 dev br-lan lladdr 02:11:22:33:44:03 REACHABLE 
+fd00:1234:5678:0:91a5:7e57:3b9e:63f7 dev br-lan lladdr 02:11:22:33:44:01 REACHABLE 
+fe80::2247:daff:feaa:bb03 dev br-lan lladdr 02:11:22:33:44:01 STALE 
+fe80::5ac3:824c:265a:c87 dev br-lan lladdr 02:11:22:33:44:05 STALE 
+fd00:1234:5678:0:5dae:d3e8:75f6:fb3a dev br-lan lladdr 02:11:22:33:44:05 DELAY 
+fe80::2895:c4ff:feaa:bb01 dev br-lan lladdr 02:11:22:33:44:03 REACHABLE 

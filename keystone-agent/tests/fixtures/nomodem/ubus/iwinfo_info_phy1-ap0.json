@@ -1,0 +1,54 @@
+{
+	"phy": "phy1",
+	"ssid": "NoobWRT",
+	"bssid": "EC:6C:9A:AA:BB:12",
+	"country": "LK",
+	"mode": "Master",
+	"channel": 11,
+	"center_chan1": 11,
+	"frequency": 2462,
+	"frequency_offset": 0,
+	"txpower": 25,
+	"txpower_offset": 0,
+	"quality": 70,
+	"quality_max": 70,
+	"signal": -26,
+	"noise": -107,
+	"bitrate": 72200,
+	"encryption": {
+		"enabled": true,
+		"wpa": [
+			2
+		],
+		"authentication": [
+			"psk"
+		],
+		"ciphers": [
+			"ccmp"
+		]
+	},
+	"htmodes": [
+		"HT20",
+		"HT40",
+		"HE20",
+		"HE40"
+	],
+	"hwmodes": [
+		"b",
+		"g",
+		"n",
+		"ax"
+	],
+	"hwmodes_text": "ax/b/g/n",
+	"hwmode": "ax",
+	"htmode": "HE20",
+	"hardware": {
+		"id": [
+			0,
+			0,
+			0,
+			0
+		],
+		"name": "Qualcomm Atheros IPQ8074"
+	}
+}

@@ -1,0 +1,8 @@
+{
+	"version": "0.1.1",
+	"backend": "nlbwmon",
+	"offload": false,
+	"periods": [
+		"2026-11-01"
+	]
+}

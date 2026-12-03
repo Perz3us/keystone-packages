@@ -1,0 +1,11 @@
+{
+	"version": "0.3.0",
+	"sources": ["qmodem", "ping", "traffic"],
+	"keep_days": 7,
+	"max_days": 30,
+	"ping_method": "icmp",
+	"active_sim": "main",
+	"plans": [
+		{"sim": "main", "plan": "capped", "allowance_gb": 50, "billing_day": 1, "period_start": "2026-11-01", "period_end": "2026-11-30", "down": 800000000, "up": 400000000}
+	]
+}

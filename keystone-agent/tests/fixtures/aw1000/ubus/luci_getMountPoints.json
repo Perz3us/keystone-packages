@@ -1,0 +1,39 @@
+{
+	"result": [
+		{
+			"device": "/dev/root",
+			"mount": "/rom",
+			"size": 107216896,
+			"avail": 0,
+			"free": 0
+		},
+		{
+			"device": "tmpfs",
+			"mount": "/tmp",
+			"size": 453599232,
+			"avail": 441524224,
+			"free": 441524224
+		},
+		{
+			"device": "/dev/ubi0_2",
+			"mount": "/overlay",
+			"size": 538476544,
+			"avail": 489709568,
+			"free": 494661632
+		},
+		{
+			"device": "overlayfs:/overlay",
+			"mount": "/",
+			"size": 538476544,
+			"avail": 489709568,
+			"free": 494661632
+		},
+		{
+			"device": "tmpfs",
+			"mount": "/dev",
+			"size": 524288,
+			"avail": 524288,
+			"free": 524288
+		}
+	]
+}

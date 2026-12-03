@@ -1,0 +1,9 @@
+busybox-1.35.0-r5
+ca-certificates-20220506-r0
+libc-utils-1.2.3-r5
+libgcc-11.2.0_git20211201-r10
+libustream-openssl-20220101-1
+openssl-1.1.1s-r0
+rpcd-2022-11-20-1
+uci-2022-10-01-1
+ubus-2022-09-01-1

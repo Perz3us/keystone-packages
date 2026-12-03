@@ -1,0 +1,5 @@
+{
+	"clients": {
+		"aa:bb:cc:00:00:01": {"aid": 1, "signal": -50, "rx_bytes": 1000000, "tx_bytes": 500000, "connected_time": 3600, "rx_rate": 65000, "tx_rate": 65000, "flags": []}
+	}
+}

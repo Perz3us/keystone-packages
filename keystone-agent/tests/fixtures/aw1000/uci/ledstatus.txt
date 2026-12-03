@@ -1,0 +1,4 @@
+ledstatus.settings=ledstatus
+ledstatus.settings.night_enabled='1'
+ledstatus.settings.night_start='22:00'
+ledstatus.settings.night_end='06:00'

@@ -1,0 +1,5 @@
+{
+	"clients": {
+		"11:22:33:00:00:01": {"aid": 1, "signal": -60, "rx_bytes": 2000000, "tx_bytes": 1000000, "connected_time": 1800, "rx_rate": 866000, "tx_rate": 866000, "flags": []}
+	}
+}

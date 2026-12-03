@@ -1,0 +1,12 @@
+{
+	"mode": "Master",
+	"channel": 6,
+	"freq": 2437,
+	"txpower": 20,
+	"txpower_max": 30,
+	"txpower_offset": 0,
+	"htmode": "HT20",
+	"country": "US",
+	"hwmodes": ["11b", "11g", "11n"],
+	"channels": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+}

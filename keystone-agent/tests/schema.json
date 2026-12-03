@@ -1,0 +1,639 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "keystone-agent/1",
+  "title": "keystone-agent replies, API level 1",
+  "description": "One $defs entry per method reply. Validate a reply against {\"$ref\": \"#/$defs/reply_<method>\"}. Unknown fields are allowed everywhere.",
+  "$defs": {
+    "mac": { "type": "string", "pattern": "^[0-9a-f]{2}(:[0-9a-f]{2}){5}$" },
+    "bytes": { "type": "integer", "minimum": 0 },
+    "rate": { "type": "number", "minimum": 0 },
+    "seconds": { "type": "integer", "minimum": 0 },
+    "epoch": { "type": "integer", "minimum": 0 },
+    "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "dbm": { "type": "number", "minimum": -200, "maximum": 50 },
+    "strings": { "type": "array", "items": { "type": "string" } },
+    "section_error": { "enum": ["missing", "timeout", "bad_data", "denied"] },
+
+    "head": {
+      "type": "object",
+      "required": ["v", "agent"],
+      "properties": {
+        "v": { "type": "integer", "minimum": 1 },
+        "agent": { "type": "string" },
+        "up": { "type": "number", "minimum": 0 },
+        "rev": { "type": "string" }
+      }
+    },
+    "failure": {
+      "allOf": [{ "$ref": "#/$defs/head" }],
+      "type": "object",
+      "required": ["error"],
+      "properties": {
+        "error": {
+          "type": "object",
+          "required": ["code", "message"],
+          "properties": {
+            "code": { "enum": ["bad_param", "not_found", "unsupported", "busy", "internal"] },
+            "message": { "type": "string" }
+          }
+        }
+      }
+    },
+    "same": {
+      "allOf": [{ "$ref": "#/$defs/head" }],
+      "type": "object",
+      "required": ["same", "rev", "up"],
+      "properties": { "same": { "const": true } },
+      "not": { "anyOf": [{ "required": ["data"] }, { "required": ["error"] }] }
+    },
+    "success": {
+      "allOf": [{ "$ref": "#/$defs/head" }],
+      "type": "object",
+      "required": ["data", "rev", "up"],
+      "not": { "anyOf": [{ "required": ["error"] }, { "required": ["same"] }] },
+      "properties": {
+        "data": { "type": "object" },
+        "errors": { "type": "object", "additionalProperties": { "$ref": "#/$defs/section_error" } }
+      }
+    },
+
+    "release": {
+      "type": "object",
+      "properties": {
+        "version": { "type": "string" },
+        "revision": { "type": "string" },
+        "target": { "type": "string" },
+        "distribution": { "type": "string" }
+      }
+    },
+    "board": {
+      "type": "object",
+      "properties": {
+        "model": { "type": "string" },
+        "name": { "type": "string" },
+        "hostname": { "type": "string" },
+        "kernel": { "type": "string" }
+      }
+    },
+    "modem_source": { "enum": ["5gmodem", "qmodem", "qmodem_script", "modemmanager", "none"] },
+
+    "info": {
+      "type": "object",
+      "required": ["api", "methods", "pkg", "firewall", "modem", "ubus", "configs", "bins"],
+      "properties": {
+        "api": { "type": "array", "items": { "type": "integer", "minimum": 1 } },
+        "methods": { "$ref": "#/$defs/strings" },
+        "release": { "$ref": "#/$defs/release" },
+        "board": { "$ref": "#/$defs/board" },
+        "pkg": { "enum": ["opkg", "apk", "none"] },
+        "firewall": { "enum": ["fw3", "fw4"] },
+        "modem": { "$ref": "#/$defs/modem_source" },
+        "modems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id"],
+            "properties": { "id": { "type": "string" }, "label": { "type": "string" } }
+          }
+        },
+        "ubus": { "$ref": "#/$defs/strings" },
+        "configs": { "$ref": "#/$defs/strings" },
+        "bins": { "$ref": "#/$defs/strings" },
+        "subscribe": { "type": "boolean" }
+      }
+    },
+
+    "plan": {
+      "type": "object",
+      "required": ["sim", "plan"],
+      "properties": {
+        "sim": { "type": "string" },
+        "plan": { "enum": ["unlimited", "capped", "fairuse"] },
+        "allowance_gb": { "type": "integer", "minimum": 0 },
+        "billing_day": { "type": "integer", "minimum": 1, "maximum": 31 },
+        "period_start": { "$ref": "#/$defs/date" },
+        "period_end": { "$ref": "#/$defs/date" },
+        "down": { "$ref": "#/$defs/bytes" },
+        "up": { "$ref": "#/$defs/bytes" }
+      }
+    },
+    "home": {
+      "type": "object",
+      "required": ["internet"],
+      "properties": {
+        "internet": {
+          "type": "object",
+          "required": ["up"],
+          "properties": {
+            "up": { "type": "boolean" },
+            "iface": { "type": "string" },
+            "device": { "type": "string" },
+            "proto": { "type": "string" },
+            "ipv4": { "type": "string" },
+            "ipv6": { "type": "string" },
+            "gateway": { "type": "string" },
+            "dns": { "$ref": "#/$defs/strings" },
+            "uptime": { "$ref": "#/$defs/seconds" }
+          }
+        },
+        "wan_bytes": {
+          "type": "object",
+          "required": ["rx", "tx"],
+          "properties": { "rx": { "$ref": "#/$defs/bytes" }, "tx": { "$ref": "#/$defs/bytes" } }
+        },
+        "modem": { "$ref": "#/$defs/modem_summary" },
+        "devices": {
+          "type": "object",
+          "required": ["online", "known"],
+          "properties": {
+            "online": { "type": "integer", "minimum": 0 },
+            "known": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "rates": { "$ref": "#/$defs/rates" },
+        "top": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "required": ["mac", "down", "up"],
+            "properties": {
+              "mac": { "$ref": "#/$defs/mac" },
+              "name": { "type": "string" },
+              "down": { "$ref": "#/$defs/rate" },
+              "up": { "$ref": "#/$defs/rate" }
+            }
+          }
+        },
+        "plan": { "$ref": "#/$defs/plan" },
+        "system": {
+          "type": "object",
+          "properties": {
+            "uptime": { "$ref": "#/$defs/seconds" },
+            "load": { "type": "number", "minimum": 0 },
+            "mem_used_pct": { "type": "number", "minimum": 0, "maximum": 100 }
+          }
+        },
+        "wifi": {
+          "type": "object",
+          "properties": {
+            "radios_up": { "type": "integer", "minimum": 0 },
+            "radios": { "type": "integer", "minimum": 0 },
+            "home_ssid": { "type": "string" }
+          }
+        }
+      }
+    },
+
+    "rates": {
+      "type": "object",
+      "required": ["down", "up"],
+      "properties": { "down": { "$ref": "#/$defs/rate" }, "up": { "$ref": "#/$defs/rate" } }
+    },
+    "device": {
+      "type": "object",
+      "required": ["mac", "online", "conn"],
+      "properties": {
+        "mac": { "$ref": "#/$defs/mac" },
+        "ipv4": { "type": "string" },
+        "ipv6": { "$ref": "#/$defs/strings" },
+        "name": { "type": "string" },
+        "hostname": { "type": "string" },
+        "online": { "type": "boolean" },
+        "conn": { "enum": ["wifi", "wired", "unknown"] },
+        "ssid": { "type": "string" },
+        "iface": { "type": "string" },
+        "band": { "enum": ["2g", "5g", "6g"] },
+        "signal": { "$ref": "#/$defs/dbm" },
+        "noise": { "$ref": "#/$defs/dbm" },
+        "rx_rate": { "type": "integer", "minimum": 0 },
+        "tx_rate": { "type": "integer", "minimum": 0 },
+        "connected": { "$ref": "#/$defs/seconds" },
+        "bytes": {
+          "type": "object",
+          "properties": { "rx": { "$ref": "#/$defs/bytes" }, "tx": { "$ref": "#/$defs/bytes" } }
+        },
+        "rates": { "$ref": "#/$defs/rates" },
+        "lease": {
+          "type": "object",
+          "properties": {
+            "expires": { "$ref": "#/$defs/epoch" },
+            "static": { "type": "boolean" },
+            "static_name": { "type": "string" }
+          }
+        },
+        "paused": { "type": "boolean" },
+        "banned": { "type": "boolean" },
+        "last_seen": { "$ref": "#/$defs/epoch" }
+      }
+    },
+    "devices": {
+      "type": "object",
+      "required": ["devices"],
+      "properties": {
+        "devices": { "type": "array", "maxItems": 512, "items": { "$ref": "#/$defs/device" } },
+        "ap_mode": { "type": "boolean" }
+      }
+    },
+    "device_detail": {
+      "allOf": [{ "$ref": "#/$defs/device" }],
+      "type": "object",
+      "properties": {
+        "vendor_oui": { "type": "string", "pattern": "^[0-9a-f]{2}:[0-9a-f]{2}:[0-9a-f]{2}$" },
+        "usage": {
+          "type": "object",
+          "properties": {
+            "period_start": { "$ref": "#/$defs/date" },
+            "down": { "$ref": "#/$defs/bytes" },
+            "up": { "$ref": "#/$defs/bytes" },
+            "days": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["date", "down", "up"],
+                "properties": {
+                  "date": { "$ref": "#/$defs/date" },
+                  "down": { "$ref": "#/$defs/bytes" },
+                  "up": { "$ref": "#/$defs/bytes" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "radio": {
+      "type": "object",
+      "required": ["id", "up", "disabled"],
+      "properties": {
+        "id": { "type": "string" },
+        "band": { "enum": ["2g", "5g", "6g", "60g"] },
+        "channel": { "type": "integer", "minimum": 0 },
+        "auto_channel": { "type": "boolean" },
+        "htmode": { "type": "string" },
+        "txpower": { "type": "number" },
+        "country": { "type": "string" },
+        "up": { "type": "boolean" },
+        "disabled": { "type": "boolean" },
+        "hwmodes": { "$ref": "#/$defs/strings" },
+        "channels": { "type": "array", "items": { "type": "integer" } }
+      }
+    },
+    "wifi_network": {
+      "type": "object",
+      "required": ["id", "radio", "ssid", "disabled"],
+      "not": { "required": ["key"] },
+      "properties": {
+        "id": { "type": "string" },
+        "radio": { "type": "string" },
+        "ssid": { "type": "string" },
+        "mode": { "type": "string" },
+        "encryption": { "type": "string" },
+        "hidden": { "type": "boolean" },
+        "disabled": { "type": "boolean" },
+        "up": { "type": "boolean" },
+        "ifname": { "type": "string" },
+        "network": { "$ref": "#/$defs/strings" },
+        "guest": { "type": "boolean" },
+        "stations": { "type": "integer", "minimum": 0 },
+        "macfilter": { "enum": ["disable", "allow", "deny"] },
+        "maclist_count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "wifi": {
+      "type": "object",
+      "required": ["radios", "networks"],
+      "properties": {
+        "radios": { "type": "array", "items": { "$ref": "#/$defs/radio" } },
+        "networks": { "type": "array", "items": { "$ref": "#/$defs/wifi_network" } }
+      }
+    },
+    "wifi_key": {
+      "type": "object",
+      "required": ["ssid", "encryption"],
+      "properties": {
+        "ssid": { "type": "string" },
+        "encryption": { "type": "string" },
+        "key": { "type": "string" }
+      }
+    },
+
+    "modem_summary": {
+      "type": "object",
+      "properties": {
+        "operator": { "type": "string" },
+        "mcc": { "type": "string" },
+        "mnc": { "type": "string" },
+        "roaming": { "type": "boolean" },
+        "mode": { "enum": ["5g_sa", "5g_nsa", "4g", "3g", "2g", "none"] },
+        "signal_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "rsrp": { "$ref": "#/$defs/dbm" },
+        "rsrq": { "type": "number" },
+        "sinr": { "type": "number" },
+        "rssi": { "$ref": "#/$defs/dbm" },
+        "bands": { "$ref": "#/$defs/strings" },
+        "connected": { "type": "boolean" },
+        "conn_time": { "$ref": "#/$defs/seconds" },
+        "ipv4": { "type": "string" },
+        "apn": { "type": "string" },
+        "temp": { "type": "number" }
+      }
+    },
+    "cell": {
+      "type": "object",
+      "required": ["role", "rat"],
+      "properties": {
+        "role": { "enum": ["pcell", "scell", "nr"] },
+        "rat": { "enum": ["lte", "nr", "wcdma", "gsm"] },
+        "band": { "type": "string" },
+        "earfcn": { "type": "integer", "minimum": 0 },
+        "pci": { "type": "integer", "minimum": 0 },
+        "bandwidth_mhz": { "type": "number", "minimum": 0 },
+        "rsrp": { "$ref": "#/$defs/dbm" },
+        "rsrq": { "type": "number" },
+        "sinr": { "type": "number" },
+        "rssi": { "$ref": "#/$defs/dbm" }
+      }
+    },
+    "modem": {
+      "type": "object",
+      "required": ["source"],
+      "properties": {
+        "source": { "$ref": "#/$defs/modem_source" },
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "firmware": { "type": "string" },
+        "imei": { "type": "string" },
+        "summary": { "$ref": "#/$defs/modem_summary" },
+        "cells": { "type": "array", "items": { "$ref": "#/$defs/cell" } },
+        "sim": {
+          "type": "object",
+          "properties": {
+            "slot": { "type": "integer", "minimum": 0 },
+            "iccid": { "type": "string" },
+            "state": { "type": "string" }
+          }
+        },
+        "locks": {
+          "type": "object",
+          "properties": {
+            "bands": { "$ref": "#/$defs/strings" },
+            "cells": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["earfcn", "pci"],
+                "properties": {
+                  "rat": { "enum": ["lte", "nr"] },
+                  "earfcn": { "type": "integer", "minimum": 0 },
+                  "pci": { "type": "integer", "minimum": 0 }
+                }
+              }
+            }
+          }
+        },
+        "raw": { "type": "object", "additionalProperties": { "type": ["string", "number", "boolean"] } }
+      }
+    },
+
+    "usage_pair": {
+      "type": "object",
+      "required": ["total", "used"],
+      "properties": {
+        "total": { "$ref": "#/$defs/bytes" },
+        "used": { "$ref": "#/$defs/bytes" },
+        "mount": { "type": "string" },
+        "fs": { "type": "string" },
+        "label": { "type": "string" }
+      }
+    },
+    "router": {
+      "type": "object",
+      "required": ["uptime", "mem"],
+      "properties": {
+        "board": { "$ref": "#/$defs/board" },
+        "release": { "$ref": "#/$defs/release" },
+        "hostname": { "type": "string" },
+        "uptime": { "$ref": "#/$defs/seconds" },
+        "load": { "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 3, "maxItems": 3 },
+        "cpu_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "cores": { "type": "integer", "minimum": 1 },
+        "mem": {
+          "type": "object",
+          "required": ["total", "used"],
+          "properties": {
+            "total": { "$ref": "#/$defs/bytes" },
+            "used": { "$ref": "#/$defs/bytes" },
+            "cached": { "$ref": "#/$defs/bytes" },
+            "available": { "$ref": "#/$defs/bytes" }
+          }
+        },
+        "storage": {
+          "type": "object",
+          "properties": {
+            "overlay": { "$ref": "#/$defs/usage_pair" },
+            "tmp": { "$ref": "#/$defs/usage_pair" },
+            "external": { "type": "array", "items": { "$ref": "#/$defs/usage_pair" } }
+          }
+        },
+        "temps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "celsius", "source"],
+            "properties": {
+              "name": { "type": "string" },
+              "celsius": { "type": "number" },
+              "source": { "enum": ["thermal", "hwmon", "modem"] }
+            }
+          }
+        },
+        "lights": {
+          "type": "object",
+          "properties": {
+            "on": { "type": "boolean" },
+            "night": { "type": "boolean" },
+            "night_start": { "type": "string" },
+            "night_end": { "type": "string" }
+          }
+        }
+      }
+    },
+
+    "network": {
+      "type": "object",
+      "required": ["interfaces"],
+      "properties": {
+        "interfaces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "up"],
+            "properties": {
+              "name": { "type": "string" },
+              "proto": { "type": "string" },
+              "up": { "type": "boolean" },
+              "device": { "type": "string" },
+              "ipv4": { "$ref": "#/$defs/strings" },
+              "ipv6": { "$ref": "#/$defs/strings" },
+              "gateway": { "type": "string" },
+              "dns": { "$ref": "#/$defs/strings" },
+              "uptime": { "$ref": "#/$defs/seconds" },
+              "rx": { "$ref": "#/$defs/bytes" },
+              "tx": { "$ref": "#/$defs/bytes" },
+              "wan": { "type": "boolean" },
+              "kind": { "enum": ["lan", "wan", "mobile", "vpn", "other"] },
+              "ports": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["name", "up"],
+                  "properties": {
+                    "name": { "type": "string" },
+                    "up": { "type": "boolean" },
+                    "speed": { "type": "integer", "minimum": 0 },
+                    "duplex": { "enum": ["full", "half"] }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+
+    "traffic": {
+      "type": "object",
+      "required": ["sources", "devices"],
+      "properties": {
+        "sources": { "type": "array", "items": { "enum": ["bandix", "keystone.devices", "nlbwmon"] } },
+        "wan": {
+          "type": "object",
+          "properties": {
+            "rx": { "$ref": "#/$defs/bytes" },
+            "tx": { "$ref": "#/$defs/bytes" },
+            "period_down": { "$ref": "#/$defs/bytes" },
+            "period_up": { "$ref": "#/$defs/bytes" }
+          }
+        },
+        "devices": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "required": ["mac", "down", "up"],
+            "properties": {
+              "mac": { "$ref": "#/$defs/mac" },
+              "name": { "type": "string" },
+              "down": { "type": "number", "minimum": 0 },
+              "up": { "type": "number", "minimum": 0 }
+            }
+          }
+        },
+        "period_start": { "$ref": "#/$defs/date" },
+        "period_end": { "$ref": "#/$defs/date" }
+      }
+    },
+
+    "uci_section": {
+      "type": "object",
+      "required": [".type", ".name"],
+      "properties": {
+        ".type": { "type": "string" },
+        ".name": { "type": "string" },
+        ".anonymous": { "type": "boolean" },
+        ".index": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": { "type": ["string", "array"], "items": { "type": "string" } }
+    },
+    "module": {
+      "type": "object",
+      "required": ["id", "configs", "status"],
+      "properties": {
+        "id": {
+          "enum": ["wireless", "firewall", "services", "vpn", "packages", "backup", "reboot", "parental", "diagnostics", "sqm", "adguard", "logs", "storage", "system", "passwall", "phone", "tools", "bandix"]
+        },
+        "configs": {
+          "type": "object",
+          "additionalProperties": { "type": "object", "additionalProperties": { "$ref": "#/$defs/uci_section" } }
+        },
+        "status": { "type": "object" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "id": { "const": "logs" } } },
+          "then": {
+            "properties": {
+              "status": {
+                "type": "object",
+                "required": ["lines"],
+                "properties": {
+                  "lines": {
+                    "type": "array",
+                    "maxItems": 1000,
+                    "items": {
+                      "type": "object",
+                      "required": ["text"],
+                      "properties": {
+                        "ts": { "$ref": "#/$defs/epoch" },
+                        "level": { "type": "string" },
+                        "source": { "type": "string" },
+                        "text": { "type": "string" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "id": { "const": "packages" } } },
+          "then": {
+            "properties": {
+              "status": {
+                "type": "object",
+                "required": ["engine", "installed"],
+                "properties": {
+                  "engine": { "enum": ["opkg", "apk", "none"] },
+                  "free_bytes": { "$ref": "#/$defs/bytes" },
+                  "installed": {
+                    "type": "array",
+                    "maxItems": 2048,
+                    "items": {
+                      "type": "object",
+                      "required": ["name", "version"],
+                      "properties": { "name": { "type": "string" }, "version": { "type": "string" } }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "diag": {
+      "type": "object",
+      "required": ["output", "code"],
+      "properties": {
+        "output": { "type": "string", "maxLength": 16384 },
+        "code": { "type": "integer" }
+      }
+    },
+
+    "reply_info": { "oneOf": [{ "$ref": "#/$defs/failure" }, { "$ref": "#/$defs/same" }, { "allOf": [{ "$ref": "#/$defs/success" }, { "properties": { "data": { "$ref": "#/$defs/info" } } }] }] },
+    "reply_home": { "oneOf": [{ "$ref": "#/$defs/failure" }, { "$ref": "#/$defs/same" }, { "allOf": [{ "$ref": "#/$defs/success" }, { "properties": { "data": { "$ref": "#/$defs/home" } } }] }] },
+    "reply_devices": { "oneOf": [{ "$ref": "#/$defs/failure" }, { "$ref": "#/$defs/same" }, { "allOf": [{ "$ref": "#/$defs/success" }, { "properties": { "data": { "$ref": "#/$defs/devices" } } }] }] },
+    "reply_device": { "oneOf": [{ "$ref": "#/$defs/failure" }, { "$ref": "#/$defs/same" }, { "allOf": [{ "$ref": "#/$defs/success" }, { "properties": { "data": { "$ref": "#/$defs/device_detail" } } }] }] },
+    "reply_wifi": { "oneOf": [{ "$ref": "#/$defs/failure" }, { "$ref": "#/$defs/same" }, { "allOf": [{ "$ref": "#/$defs/success" }, { "properties": { "data": { "$ref": "#/$defs/wifi" } } }] }] },
+    "reply_wifi_key": { "oneOf": [{ "$ref": "#/$defs/failure" }, { "allOf": [{ "$ref": "#/$defs/success" }, { "properties": { "data": { "$ref": "#/$defs/wifi_key" } } }] }] },
+    "reply_modem": { "oneOf": [{ "$ref": "#/$defs/failure" }, { "$ref": "#/$defs/same" }, { "allOf": [{ "$ref": "#/$defs/success" }, { "properties": { "data": { "$ref": "#/$defs/modem" } } }] }] },
+    "reply_router": { "oneOf": [{ "$ref": "#/$defs/failure" }, { "$ref": "#/$defs/same" }, { "allOf": [{ "$ref": "#/$defs/success" }, { "properties": { "data": { "$ref": "#/$defs/router" } } }] }] },
+    "reply_network": { "oneOf": [{ "$ref": "#/$defs/failure" }, { "$ref": "#/$defs/same" }, { "allOf": [{ "$ref": "#/$defs/success" }, { "properties": { "data": { "$ref": "#/$defs/network" } } }] }] },
+    "reply_traffic": { "oneOf": [{ "$ref": "#/$defs/failure" }, { "$ref": "#/$defs/same" }, { "allOf": [{ "$ref": "#/$defs/success" }, { "properties": { "data": { "$ref": "#/$defs/traffic" } } }] }] },
+    "reply_module": { "oneOf": [{ "$ref": "#/$defs/failure" }, { "$ref": "#/$defs/same" }, { "allOf": [{ "$ref": "#/$defs/success" }, { "properties": { "data": { "$ref": "#/$defs/module" } } }] }] },
+    "reply_diag": { "oneOf": [{ "$ref": "#/$defs/failure" }, { "allOf": [{ "$ref": "#/$defs/success" }, { "properties": { "data": { "$ref": "#/$defs/diag" } } }] }] }
+  }
+}

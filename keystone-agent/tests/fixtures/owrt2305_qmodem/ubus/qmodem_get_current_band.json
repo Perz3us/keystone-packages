@@ -1,0 +1,9 @@
+{
+	"current_band": {
+		"status": "ok",
+		"network_mode": "LTE",
+		"cells": [
+			{"role": "pcc", "rat": "LTE", "band": "3", "band_name": "B3", "channel": "1725", "pci": "151", "dl_bandwidth": "20"}
+		]
+	}
+}

@@ -1,0 +1,29 @@
+{
+	"localtime": 1680000000,
+	"uptime": 8000,
+	"load": [500, 1000, 1500],
+	"memory": {
+		"total": 1073741824,
+		"free": 600000000,
+		"shared": 10485760,
+		"buffered": 1048576,
+		"available": 700000000,
+		"cached": 150000000
+	},
+	"root": {
+		"total": 1048576,
+		"free": 600000,
+		"used": 100000,
+		"avail": 550000
+	},
+	"tmp": {
+		"total": 524288,
+		"free": 500000,
+		"used": 10000,
+		"avail": 500000
+	},
+	"swap": {
+		"total": 0,
+		"free": 0
+	}
+}

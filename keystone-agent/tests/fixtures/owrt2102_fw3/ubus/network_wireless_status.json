@@ -1,0 +1,62 @@
+{
+	"radios": [
+		{
+			"name": "radio0",
+			"up": true,
+			"pending": false,
+			"available": true,
+			"config": {"phy": "phy0"},
+			"channels": [{"channel": 1, "frequency": 2412, "dfs_state": "nolimit"}, {"channel": 6, "frequency": 2437, "dfs_state": "nolimit"}, {"channel": 11, "frequency": 2462, "dfs_state": "nolimit"}]
+		},
+		{
+			"name": "radio1",
+			"up": true,
+			"pending": false,
+			"available": true,
+			"config": {"phy": "phy1"},
+			"channels": [{"channel": 36, "frequency": 5180, "dfs_state": "nolimit"}, {"channel": 40, "frequency": 5200, "dfs_state": "nolimit"}, {"channel": 44, "frequency": 5220, "dfs_state": "nolimit"}]
+		}
+	],
+	"interfaces": [
+		{
+			"interface": "wlan0",
+			"ifname": "phy0-ap0",
+			"config": {"mode": "ap", "ssid": "OpenWrt_2G", "encryption": "psk2+ccmp", "key": "password123", "hidden": false, "isolate": false, "network": ["lan"]},
+			"active": true,
+			"bssid": "00:11:22:33:44:56",
+			"ssid": "OpenWrt_2G",
+			"mode": "ap",
+			"encryption": "psk2+ccmp",
+			"freq": 2437,
+			"signal": 0,
+			"noise": 0,
+			"bitrate": 0,
+			"country": "US",
+			"txpower": 20,
+			"channel": 6,
+			"htmode": "HT20",
+			"disabled": false,
+			"up": true
+		},
+		{
+			"interface": "wlan1",
+			"ifname": "phy1-ap0",
+			"config": {"mode": "ap", "ssid": "OpenWrt_5G", "encryption": "psk2+ccmp", "key": "password123", "hidden": false, "isolate": false, "network": ["lan"]},
+			"active": true,
+			"bssid": "00:11:22:33:44:57",
+			"ssid": "OpenWrt_5G",
+			"mode": "ap",
+			"encryption": "psk2+ccmp",
+			"freq": 5200,
+			"signal": 0,
+			"noise": 0,
+			"bitrate": 0,
+			"country": "US",
+			"txpower": 20,
+			"channel": 40,
+			"htmode": "HT40",
+			"disabled": false,
+			"up": true
+		}
+	]
+}

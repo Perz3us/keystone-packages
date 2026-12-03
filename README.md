@@ -10,6 +10,7 @@ Router packages for the Keystone app, one package per feature. The app talks to 
 | keystone-alerts | Watches for outages, weak signal, new devices and data use, and keeps a small log for the app. Needs keystone-history. |
 | keystone-devices | Adds up the data each device uses per billing period. Needs keystone-history. |
 | keystone-cellguard | Removes a cell lock that leaves the router offline. Needs keystone-history. |
+| keystone-agent | One-call screen data for the Keystone app. |
 
 ## keystone-history
 
@@ -42,6 +43,10 @@ The phone checks in the background without logging in. When it pairs, it gets a 
 ## keystone-devices
 
 Counts what each device downloads and uploads in the current billing period, using the billing day from keystone-history. It uses nlbwmon when that is running, otherwise its own nftables counters. The last 3 periods are kept. Flow offloading lets traffic skip the counters, so totals read low when it is on. `info` says so. The ubus object is `keystone.devices`.
+
+## keystone-agent
+
+Answers one ubus call per app screen (`info`, `home`, `devices`, `device`, `wifi`, `wifi_key`, `modem`, `router`, `network`, `traffic`, `module`, `diag`) with merged, ready-to-show data. It detects the firmware at run time (modem stack, firewall, DHCP and Wi-Fi sources), keeps only a small scratch folder in /tmp/keystone-agent, and adds no daemon. The ubus object is `keystone.agent`.
 
 ## Install
 

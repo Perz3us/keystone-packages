@@ -1,0 +1,5 @@
+[    0.000000] Booting Linux on physical CPU 0x0000000000
+[    0.000000] Linux version 5.15.150 (builder@buildhost) (aarch64-openwrt-linux-musl-gcc 11.3.0, GNU ld 2.40) #0 SMP PREEMPT Mon Nov 27 10:00:00 2026
+[    0.000000] Machine model: Generic OpenWrt 23.05
+[    0.000000] Memory: 1024MB = 1024MB total
+[    1.000000] eth0: Link is Up - 1Gbps/Full - flow control rx/tx

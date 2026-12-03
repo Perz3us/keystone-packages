@@ -1,0 +1,6 @@
+{
+	"mountpoints": [
+		{"fstype": "ext4", "device": "/dev/mmcblk0p2", "mountpoint": "/overlay", "size": 1000000000, "used": 200000000},
+		{"fstype": "tmpfs", "device": "tmpfs", "mountpoint": "/tmp", "size": 500000000, "used": 10000000}
+	]
+}

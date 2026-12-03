@@ -1,0 +1,24 @@
+{
+	"version": "0.3.1",
+	"sources": [
+		"5gmodem",
+		"ping",
+		"traffic"
+	],
+	"keep_days": 30,
+	"max_days": 30,
+	"ping_method": "tcp",
+	"active_sim": "8994050000000000001",
+	"plans": [
+		{
+			"sim": "8994050000000000001",
+			"plan": "",
+			"allowance_gb": 0,
+			"billing_day": 1,
+			"period_start": "2026-11-01",
+			"period_end": "2026-11-30",
+			"down": 106449260307,
+			"up": 20723768451
+		}
+	]
+}

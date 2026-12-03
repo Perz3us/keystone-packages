@@ -1,0 +1,15 @@
+{
+	"keystone-agent": {
+		"description": "Keystone agent for one-call screen data",
+		"read": {
+			"ubus": {
+				"keystone.agent": [ "info", "home", "devices", "device", "wifi", "modem", "router", "network", "traffic", "module" ]
+			}
+		},
+		"write": {
+			"ubus": {
+				"keystone.agent": [ "wifi_key", "diag" ]
+			}
+		}
+	}
+}
