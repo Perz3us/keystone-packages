@@ -192,7 +192,7 @@ done
 
 r=$(call home)
 has "home internet" "$r" '"internet":{"up":true,"iface":"modem","device":"wwan0"'
-has "home devices" "$r" '"devices":{"online":3,"known":5}'
+has "home devices" "$r" '"devices":{"online":3,"known":4}'
 has "home wifi" "$r" '"wifi":{"radios_up":2,"radios":2,"home_ssid":"NoobWRT"}'
 has "home load" "$r" '"load":0.63'
 has "home top" "$r" '"top":[{"mac":"02:11:22:33:44:05"'
@@ -205,6 +205,7 @@ has "network wan" "$r" '"wan":true,"kind":"mobile"'
 r=$(call devices)
 has "devices signal" "$r" '"signal":-26'
 has "devices rates" "$r" '"rx_rate":1200900'
+hasnt "devices skip the router itself" "$r" '"mac":"ec:6c:9a:aa:bb:10"'
 r=$(call traffic '{"period":"month"}')
 has "traffic month" "$r" '"period_start":"2026-11-01"'
 

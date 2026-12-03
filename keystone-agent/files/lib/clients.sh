@@ -82,6 +82,7 @@ ka_dev_prepare() {
 	A_nk=ip A_neigh=$T/neigh.txt
 	[ -s "$T/neigh.txt" ] || A_nk=arp A_neigh=$KA_ROOT/proc/net/arp
 	A_ethers=$KA_ROOT/etc/ethers
+	cat "$KA_ROOT"/sys/class/net/*/address > "$T/self.txt" 2>/dev/null
 	export A_nk A_neigh A_ethers
 	if ka_has_obj luci.bandix; then
 		ka_fetch bandix luci.bandix getStatus '' rates || true
@@ -185,9 +186,11 @@ BEGIN {
 		if (f[3] != "") SSG[m] = f[3]; if (f[4] != "") SNO[m] = f[4]; if (f[5] != "") SRX[m] = f[5]; if (f[6] != "") STX[m] = f[6]
 		if (f[7] != "") SCT[m] = f[7]; if (f[8] != "") SBR[m] = f[8]; if (f[9] != "") SBT[m] = f[9]
 	}
+	while ((getline l < (T "/self.txt")) > 0) { m = mac(l); if (m != "") SELF[m] = 1 }
 	n = cnt("bandix/d")
 	for (i = 0; i < n; i++) {
 		b = "bandix/d/" i "/"; m = mac(V[b "mac"]); if (m == "") continue
+		if (V[b "conn"] == "router") { SELF[m] = 1; continue }
 		touch(m); BKN[m] = 1
 		BIP4[m] = V[b "ip4"]; BH[m] = V[b "host"]; BCONN[m] = V[b "conn"]; BUP[m] = V[b "uplink"]
 		BRB[m] = V[b "t_rx_b"]; BTB[m] = V[b "t_tx_b"]; BRR[m] = V[b "t_rx_r"]; BTR[m] = V[b "t_tx_r"]; BLAST[m] = V[b "last"]
@@ -195,17 +198,17 @@ BEGIN {
 		if (BRR[m] + BTR[m] > 0) ONL[m] = 1
 	}
 	if (mode == "count") {
-		on = 0; for (i = 1; i <= N; i++) if (ONL[ORD[i]]) on++
-		print "{\"online\":" on ",\"known\":" N "}"
+		on = 0; kn = 0; for (i = 1; i <= N; i++) if (!(ORD[i] in SELF)) { kn++; if (ONL[ORD[i]]) on++ }
+		print "{\"online\":" on ",\"known\":" kn "}"
 		exit
 	}
 	if (mode == "one") {
-		if (want in K) print "{" dev(want) "}"
+		if ((want in K) && !(want in SELF)) print "{" dev(want) "}"
 		exit
 	}
 	for (i = 1; i <= N; i++) {
 		m = ORD[i]
-		if (offl == "false" && !ONL[m]) continue
+		if (m in SELF || (offl == "false" && !ONL[m])) continue
 		kk = (ONL[m] ? "0" : "1") tolower(devname(m)) "\001" m
 		M++; SK[M] = kk; SM[M] = m
 	}

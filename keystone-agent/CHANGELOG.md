@@ -1,5 +1,9 @@
 # keystone-agent changelog
 
+## 1.0.1
+
+- The router no longer shows up in its own device list as a wired device
+
 ## 1.0.0
 
 - First release. One ubus call per screen with merged data from system, network, wireless, DHCP leases, modem stacks, bandix, and keystone packages.
